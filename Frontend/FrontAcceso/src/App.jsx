@@ -1,19 +1,33 @@
 import { useState } from 'react'
-import { BrowserRouter, Route, Routes } from "react-router-dom"
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom"
 import Login from './Login'
 import Register from './Register'
 import Prueba from './Prueba'
+import Navbar from './Navbar'
+import { AuthPro, useAuth } from './context/AuthContext'
+
 function App() {
 
   return (
-    <BrowserRouter>
-    <Routes>
-      <Route path='/' element={<Register></Register>}></Route>
-      <Route path='/Login' element={<Login></Login>}></Route>
-      <Route path='/Prueba' element={<Prueba></Prueba>}></Route>
-    </Routes>
-    </BrowserRouter>
+    <AuthPro>
+      <BrowserRouter>
+      <Navbar></Navbar>
+      <Routes>
+        <Route path='/' element={<Register></Register>}></Route>
+        <Route path='/Login' element={<Login></Login>}></Route>
+        <Route path='/Prueba' element={<RequiredAuth><Prueba></Prueba></RequiredAuth>}></Route>
+      </Routes>
+      </BrowserRouter>
+    </AuthPro>
   )
 }
 
 export default App
+//componente interno
+function RequiredAuth({children}){
+  const {token}=useAuth();
+  if(!token){
+    return <Navigate to ="/Login">  </Navigate>
+  }
+  return children
+}

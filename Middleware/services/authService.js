@@ -1,36 +1,64 @@
-    const bcrypt = require('bcryptjs');
-    const {PrismaClient} = require('@prisma/client');
-    const prisma = new PrismaClient();
-    const jwt=require('jsonwebtoken');
-    const authService = {
-        async register(data){
-            const usuario = await prisma.usuario.create({
-                data: {
-                    nombre,
-                    email,
-                    password: datoencriptado
-                }
-            });
+const bcrypt = require('bcryptjs');
+const { PrismaClient } = require('@prisma/client');
+const jwt = require('jsonwebtoken');
+require('dotenv').config();
 
+const prisma = new PrismaClient();
 
-        },
-        async login(data) {
-            const {email, password} = data;//=>1234
-            const usuarioEncontrado= await prisma.usuario.findUnique({
-                where:{email}
-            }); //selecr * from usuario where=> nombre,email,password=>
-            const desencriptado = await bcrypt.compare(password, usuarioEncontrado.password);
-            if(desencriptado){
-                return "credenciales incorrectas"
-            }
-            else{
-                const token=jwt.sign({
+const authService = {
+  async register(data) {
+    const { nombre, email, password } = data;
+    const datoencriptado = await bcrypt.hash(password, 10);
 
-                },
-                {
+    const usuario = await prisma.usuario.create({
+      data: {
+        nombre,
+        email,
+        password: datoencriptado,
+      },
+    });
 
-                })
-            }
-        }
+    return usuario;
+  },
+
+ async login(data) {
+  try {
+    const { email, password } = data;
+
+    const usuarioEncontrado = await prisma.usuario.findUnique({
+      where: { email }
+    });
+
+    if (!usuarioEncontrado) {
+      return { error: "Usuario no encontrado" };
+    }
+
+    const desencriptado = await bcrypt.compare(password, usuarioEncontrado.password);
+
+    if (!desencriptado) {
+      return { error: "Credenciales incorrectas" };
+    }
+
+    const token = jwt.sign(
+      { id: usuarioEncontrado.id, email: usuarioEncontrado.email },
+      process.env.JWT_SECRET || "clave_secreta_segura",
+      { expiresIn: "1h" }
+    );
+
+    return {
+      mensaje: "Login exitoso",
+      token,
+      usuario: {
+        id: usuarioEncontrado.id,
+        nombre: usuarioEncontrado.nombre,
+        email: usuarioEncontrado.email
+      }
     };
-    module.exports = authService;
+  } catch (error) {
+    console.error("Error en login:", error);
+    return { error: "Error interno del servidor" };
+  }
+}
+};
+
+module.exports = authService;
