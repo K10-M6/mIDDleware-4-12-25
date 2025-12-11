@@ -6,7 +6,7 @@ const cors = require('cors');
 app.use(cors({
   origin: "*",//enlace del frontend
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: (['Content-Type'], "authorization")
+  allowedHeaders: ['Content-Type', "authorization"]
 }));
 
 app.use(express.json());

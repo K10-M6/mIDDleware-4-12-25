@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom"
 import Login from './Login'
 import Register from './Register'
 import Prueba from './Prueba'
-import Navbar from './Navbar'
+import Navegacion from './Navbar'
 import { AuthPro, useAuth } from './context/AuthContext'
 
 function App() {
@@ -11,7 +11,7 @@ function App() {
   return (
     <AuthPro>
       <BrowserRouter>
-      <Navbar></Navbar>
+      <Navegacion></Navegacion>
       <Routes>
         <Route path='/' element={<Register></Register>}></Route>
         <Route path='/Login' element={<Login></Login>}></Route>
